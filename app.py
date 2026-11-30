@@ -2,8 +2,26 @@ import streamlit as st
 import requests
 import pandas as pd
 import joblib
+import subprocess
+import sys
+import time
 
 model = joblib.load("best_income_model.joblib")
+
+# Start FastAPI in the background
+@st.cache_resource
+def start_api():
+    process = subprocess.Popen([
+        sys.executable, "-m", "uvicorn",
+        "api:app",
+        "--host", "127.0.0.1",
+        "--port", "8000"
+    ])
+
+    time.sleep(3)
+    return process
+
+api_process = start_api()
 
 st.title("Adult Income Prediction")
 st.write("Enter the person's information to predict their income category.")
